@@ -44,7 +44,7 @@ namespace CafeReservation.WebAPI.Middleware
                 .GroupBy(ve => ve.PropertyName)
                 .ToDictionary(
                 g => g.Key,
-                g => g.Select(e => e.ErrorMessage.ToArray())
+                g => g.Select(e => e.ErrorMessage)
                 );
 
             var response = new
