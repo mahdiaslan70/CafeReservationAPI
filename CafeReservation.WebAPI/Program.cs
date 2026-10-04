@@ -52,7 +52,7 @@ else
 
 var app = builder.Build();
 
-app.UseMiddleware(typeof(ExeptionHandlingMiddleware));
+app.UseMiddleware(typeof(ExceptionHandlingMiddleware));
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
