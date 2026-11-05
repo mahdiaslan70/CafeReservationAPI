@@ -1,16 +1,17 @@
 ﻿using FluentValidation;
+using System.Collections.Immutable;
 using System.ComponentModel;
 using System.Net;
 using System.Text.Json;
 
 namespace CafeReservation.WebAPI.Middleware
 {
-    public class ExeptionHandlingMiddleware
+    public class ExceptionHandlingMiddleware
     {
         private readonly RequestDelegate _next;
-        private readonly ILogger<ExeptionHandlingMiddleware> _logger;
+        private readonly ILogger<ExceptionHandlingMiddleware> _logger;
 
-        public ExeptionHandlingMiddleware(RequestDelegate next, ILogger<ExeptionHandlingMiddleware> logger)
+        public ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
         {
             _next = next;
             _logger = logger;
@@ -22,41 +23,39 @@ namespace CafeReservation.WebAPI.Middleware
             {
                 await _next(context);
             }
-            catch (ValidationException validationExeption)
-            {
-                _logger.LogWarning("An error occured while validating !");
-                await HandleValidationExeptionAsync(context, validationExeption);
 
-            }
-            catch (Exception ex)
+            catch (ValidationException validationException)
             {
-                _logger.LogWarning(ex, "An unknown error occured !");
-                await HandleGenericExceptionAsync(context, ex);
+                _logger.LogWarning("Some validation errors occured !");
+                await HandleValidationExceptionAsync(context, validationException);
+            }
+
+            catch (Exception exception)
+            {
+                _logger.LogWarning("An unknown error occured !");
+                await HandleGenericExceptionAsync(context, exception);
             }
         }
-
-        public async Task HandleValidationExeptionAsync(HttpContext context, ValidationException validationExeption)
+        public async Task HandleValidationExceptionAsync(HttpContext context, ValidationException validationException)
         {
             context.Response.ContentType = "application/json";
             context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
 
-            var errors = validationExeption.Errors
-                .GroupBy(ve => ve.PropertyName)
-                .ToDictionary(
-                g => g.Key,
-                g => g.Select(e => e.ErrorMessage)
-                );
+            var errors = validationException.Errors
+                .GroupBy(e => e.PropertyName)
+                .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).FirstOrDefault());
 
             var response = new
             {
                 Title = "Some validation errors occured !",
-                Status = (int)HttpStatusCode.BadRequest,
-                Errors = errors
+                Errors = errors,
+                Status = (int)HttpStatusCode.BadRequest
+
             };
 
-            var json = JsonSerializer.Serialize(response);
+            var jsonResponse = JsonSerializer.Serialize(response);
 
-            await context.Response.WriteAsync(json);
+            await context.Response.WriteAsync(jsonResponse);
         }
 
         public async Task HandleGenericExceptionAsync(HttpContext context, Exception ex)
