@@ -13,6 +13,8 @@ using CafeReservation.Application.Common.Interfaces.Persistence;
 using System.Data;
 using Microsoft.Data.SqlClient;
 using CafeReservation.Application.Common.Interfaces.ShoppingCart;
+using CafeReservation.Application.Common.Interfaces.Orders;
+using CafeReservation.Infrastructure.Persistence.Services;
 
 namespace CafeReservation.Infrastructure
 {
@@ -30,7 +32,9 @@ namespace CafeReservation.Infrastructure
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddSingleton<IJwtProvider, JwtProvider>();
             services.AddScoped<ICurrentUserService, CurrentUserService>();
-            services.AddScoped<IShoppingCartRepository,ShoppingCartRepository>();
+            services.AddScoped<IShoppingCartRepository, ShoppingCartRepository>();
+            services.AddScoped<IOrdersRepository, OrdersRepository>();
+            services.AddScoped<IOrdersQueryService, OrdersQueryService>();
 
             return services;
         }
