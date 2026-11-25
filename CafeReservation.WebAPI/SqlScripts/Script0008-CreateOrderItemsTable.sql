@@ -1,0 +1,15 @@
+CREATE TABLE OrderItems (
+Id INT NOT NULL,
+OrderId UNIQUEIDENTIFIER NOT NULL,
+MenuItemId INT NOT NULL,
+Quantity INT NOT NULL,
+UnitPrice DECIMAL(18,2) NOT NULL,
+
+CONSTRAINT PK_OrderItems PRIMARY KEY (Id),
+CONSTRAINT CHK_OrderItems_Quantity CHECK (Quantity > 0),
+CONSTRAINT CHK_OrderItems_UnitPrice CHECK (UnitPrice >= 0),
+CONSTRAINT FK_OrderItems_Orders FOREIGN KEY (OrderId) REFERENCES Orders(Id) ON DELETE CASCADE,
+CONSTRAINT FK_OrderItems_MenuItems FOREIGN KEY (MenuItemId) REFERENCES MenuItems(Id)
+);
+
+CREATE INDEX IX_OrderItems_OrderId ON OrderItems(OrderId);
