@@ -9,6 +9,7 @@ namespace CafeReservation.Domain.Repositories
     {
         Task<bool> Exists(int menuItemId);
         Task<int> AddAsync(MenuItem menuItem);
+        Task<IReadOnlyList<MenuItem>> GetByIdsAsync(List<int> ids,CancellationToken cancellationToken);
         Task<IEnumerable<MenuItem>> GetAllAsync();
         Task<MenuItem?> GetItemAsync(int menuItemId);
 

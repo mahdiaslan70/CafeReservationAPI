@@ -39,6 +39,18 @@ namespace CafeReservation.Infrastructure.Persistence.Repositories
             return menuItem.Id;
         }
 
+        public async Task<IReadOnlyList<MenuItem>> GetByIdsAsync(List<int> ids, CancellationToken cancellationToken)
+        {
+            if (ids.Count == 0)
+                Array.Empty<MenuItem>();
+
+            return await _context.MenuItems
+                .Where(mi => ids.Contains(mi.Id))
+                .ToListAsync(cancellationToken);
+
+
+        }
+
 
 
         public async Task<IEnumerable<MenuItem>> GetAllAsync()
