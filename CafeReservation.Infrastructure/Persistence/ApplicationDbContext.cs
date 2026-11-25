@@ -16,6 +16,13 @@ namespace CafeReservation.Infrastructure.Persistence
         public DbSet<UserRole> UserRoles { get; set; }
         public DbSet<ShoppingCart> ShoppingCarts { get; set; }
         public DbSet<ShoppingCartItem> ShoppingCartItems { get; set; }
+        public DbSet<Order> Orders { get; set; }
+
+        // public DbSet<OrderItem> OrderItems { get; set; }
+        // No DbSet<OrderItem>: OrderItem belongs to the Order aggregate,
+        // so you reach it only through Order.Items.
+        // This stops other code from loading or changing items outside the aggregate.
+        // EF Core still maps it, because it finds it through the navigation.
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -75,11 +82,44 @@ namespace CafeReservation.Infrastructure.Persistence
             {
                 entity.HasKey(sci => sci.Id);
 
-                entity.Property(sci => sci.Id)
-                .UseIdentityColumn(seed: 1000, increment: 1);
-
                 entity.Property(sci => sci.Price)
                 .HasPrecision(18, 2);
+            });
+
+            modelBuilder.Entity<Order>(entity =>
+            {
+                entity.HasKey(o => o.Id);
+
+                entity.Property(o => o.OrderedAtUtc).IsRequired();
+                entity.Property(o => o.IsProcessed).IsRequired();
+
+                entity.HasOne<User>()
+                .WithMany().HasForeignKey(o => o.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasMany(o => o.Items)
+                .WithOne().HasForeignKey(i => i.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+                entity.Navigation(o => o.Items)
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+                entity.Ignore(o => o.TotalPrice);
+
+                entity.HasIndex(o => new { o.UserId, o.OrderedAtUtc })
+                .IncludeProperties(o => o.IsProcessed);
+
+            });
+
+            modelBuilder.Entity<OrderItem>(entity =>
+            {
+                entity.HasKey(oi => oi.Id);
+
+                entity.HasOne<MenuItem>()
+                .WithMany()
+                .HasForeignKey(oi => oi.MenuItemId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             });
 
 
