@@ -75,16 +75,16 @@ namespace CafeReservation.Infrastructure.Persistence.Services
                 AND OrderedAtUtc < @ToUtc
                 ORDER BY OrderedAtUtc DESC,Id
                 OFFSET @OffSet ROWS 
-                FETCH NEXT @Page ROWS ONLY;
+                FETCH NEXT @PageSize ROWS ONLY;
                 """;
 
             string itemsSql = """
                 SELECT 
                 oi.OrderId,
                 oi.MenuItemId,
-                oi.UnitPrice,
-                oi.Quantity,
                 mi.Name AS MenuItemName,
+                oi.Quantity,
+                oi.UnitPrice
                 FROM OrderItems oi 
                 JOIN MenuItems mi ON oi.MenuItemId = mi.Id 
                 WHERE oi.OrderId IN @OrderIds;
@@ -93,7 +93,7 @@ namespace CafeReservation.Infrastructure.Persistence.Services
 
             var orders = (await _dbConnection.QueryAsync<OrderRow>(
                 new CommandDefinition(orderSql,
-                new { FromUtc = fromUtc, ToUtc = toUtc, Page = page, OffSet = (page - 1) * pageSize },
+                new { FromUtc = fromUtc, ToUtc = toUtc, PageSize = pageSize, OffSet = (page - 1) * pageSize },
                 cancellationToken: cancellationToken))).AsList();
 
             if (orders.Count == 0)
