@@ -16,7 +16,7 @@ namespace CafeReservation.Infrastructure.Persistence.Repositories
             _context = context;
         }
 
-        public void Add(Order order, CancellationToken cancellationToken)
+        public void Add(Order order)
         {
             _context.Orders.Add(order);
         }
@@ -38,6 +38,7 @@ namespace CafeReservation.Infrastructure.Persistence.Repositories
         public async Task SaveChangesAsync(CancellationToken cancellationToken)
         {
             await _context.SaveChangesAsync(cancellationToken);
+            await Task.CompletedTask;
         }
     }
 }

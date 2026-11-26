@@ -113,6 +113,11 @@ namespace CafeReservation.Infrastructure.Persistence
 
             modelBuilder.Entity<OrderItem>(entity =>
             {
+                //I have no DbSet<OrderItem> OrderItems so the EF Core by default
+                // names the table OrderItem and it causes error becausse tables name
+                // in Db is OrderItems.
+                entity.ToTable("OrderItems");
+
                 entity.HasKey(oi => oi.Id);
 
                 entity.HasOne<MenuItem>()
