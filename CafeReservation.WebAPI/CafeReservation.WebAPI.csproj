@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="SqlScripts\Script0009-RecreateOrderItemsTableWithIdentity.sql" />
     <EmbeddedResource Include="SqlScripts\Script0008-CreateOrderItemsTable.sql" />
     <EmbeddedResource Include="SqlScripts\Script0007-CreateOrdersTable.sql" />
     <EmbeddedResource Include="SqlScripts\Script0006_CreateShoppingCartItemsTable.sql" />
